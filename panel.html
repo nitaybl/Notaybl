@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NarutoX Panel</title>
+  <style>
+    :root{
+      --bg:#020202; --bg2:#070707; --text:#f7faff; --muted:#aab4c8; --line:rgba(255,255,255,.12);
+      --card-bg:rgba(6,6,8,.88); --glass:rgba(255,255,255,.06); --btn1:#00e5ff; --btn2:#8b5cf6;
+      --orb1:rgba(0,229,255,.15); --orb2:rgba(139,92,246,.18); --orb3:rgba(255,255,255,.05);
+      --mouse-x:50vw; --mouse-y:50vh; --parallax-x:0px; --parallax-y:0px;
+      --parallax-x-inv:0px; --parallax-y-inv:0px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;color:var(--text);font:13px/1.45 Inter,Segoe UI,Tahoma,sans-serif;
+      background:
+        radial-gradient(220px 220px at 8% 10%, var(--orb1), transparent 68%),
+        radial-gradient(280px 220px at 88% 12%, var(--orb2), transparent 68%),
+        radial-gradient(260px 240px at 50% 100%, var(--orb3), transparent 68%),
+        linear-gradient(145deg,var(--bg) 0%,var(--bg2) 55%,#111114 100%);
+      transition:background .25s ease;
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";position:fixed;inset:-15%;pointer-events:none;
+      background:linear-gradient(115deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 25%, rgba(0,229,255,.08) 55%, rgba(139,92,246,.06) 85%);
+      filter:blur(34px);transform:rotate(-8deg);opacity:.65;
+    }
+    body::after{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.8;
+      background:
+        radial-gradient(4px 4px at 12% 18%, rgba(255,255,255,.18), transparent 70%),
+        radial-gradient(3px 3px at 72% 30%, rgba(255,255,255,.16), transparent 70%),
+        radial-gradient(5px 5px at 84% 72%, rgba(255,255,255,.15), transparent 70%),
+        radial-gradient(4px 4px at 32% 86%, rgba(255,255,255,.12), transparent 70%),
+        radial-gradient(4px 4px at 58% 58%, rgba(255,255,255,.12), transparent 70%);
+      animation: floatParticles 16s linear infinite;
+    }
+    @keyframes floatParticles{
+      0%{transform:translateY(0) translateX(0)}
+      50%{transform:translateY(-16px) translateX(10px)}
+      100%{transform:translateY(0) translateX(0)}
+    }
+
+    .wrap{
+      position:relative;z-index:1;max-width:1140px;margin:28px auto;border:1px solid var(--line);border-radius:28px;overflow:hidden;
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+      box-shadow:0 34px 90px rgba(0,0,0,.72), 0 0 38px rgba(0,229,255,.08), 0 0 56px rgba(139,92,246,.08), inset 0 1px 0 rgba(255,255,255,.12);
+      backdrop-filter:blur(20px) saturate(145%);
+      animation: shellEnter .75s cubic-bezier(.2,.8,.2,1);
+    }
+    @keyframes shellEnter{
+      from{opacity:0; transform:translateY(18px) scale(.985)}
+      to{opacity:1; transform:translateY(0) scale(1)}
+    }
+
+    .head{
+      position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px 18px;border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    }
+    .head::after{
+      content:"";position:absolute;inset:auto -20% 0 -20%;height:1px;
+      background:linear-gradient(90deg, transparent, rgba(34,211,238,.0), rgba(34,211,238,.85), rgba(124,58,237,.8), rgba(251,146,60,.7), transparent);
+      filter:drop-shadow(0 0 10px rgba(34,211,238,.5));
+      animation:borderWave 6s linear infinite;
+    }
+    @keyframes borderWave{
+      0%{transform:translateX(-22%)}
+      100%{transform:translateX(22%)}
+    }
+
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand-mark,.logo-wrap{
+      position:relative;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--btn1),var(--btn2));overflow:hidden;
+      box-shadow:0 14px 36px rgba(0,0,0,.45), 0 0 26px rgba(0,229,255,.22), 0 0 36px rgba(139,92,246,.18);
+      animation:pulseGlow 3.4s ease-in-out infinite;
+    }
+    .brand-mark img,.logo-wrap img{width:30px;height:30px;object-fit:contain;position:relative;z-index:1}
+    @keyframes pulseGlow{
+      0%,100%{box-shadow:0 12px 32px rgba(124,58,237,.26), 0 0 18px rgba(6,182,212,.18)}
+      50%{box-shadow:0 14px 38px rgba(124,58,237,.40), 0 0 34px rgba(6,182,212,.30)}
+    }
+
+    h1{margin:0;font-size:22px}
+    .head p,.sub{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .target,.status,.chip{
+      padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px)
+    }
+    .target{font-size:12px;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .status{margin:18px 24px 0;min-height:50px;color:var(--muted)}
+
+    .stats{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px 24px 0;
+    }
+    .stat{
+      position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;padding:16px 18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 10px 24px rgba(0,0,0,.12);
+      animation:cardEnter .55s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .stat:nth-child(2){animation-delay:.08s}
+    .stat:nth-child(3){animation-delay:.16s}
+    .stat::before{
+      content:"";position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(120deg, transparent 0%, rgba(255,255,255,.03) 25%, rgba(255,255,255,.18) 45%, rgba(255,255,255,.03) 60%, transparent 100%);
+      transform:translateX(-120%);
+      animation:shineSweep 5s ease-in-out infinite;
+    }
+    .stat::after{
+      content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;
+      background:linear-gradient(90deg, rgba(34,211,238,.0), rgba(34,211,238,.85), rgba(124,58,237,.85), rgba(251,146,60,.75), rgba(34,211,238,.0));
+      -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor; mask-composite:exclude;
+      opacity:.85; filter:drop-shadow(0 0 12px rgba(34,211,238,.25));
+      animation:borderWave 6s linear infinite;
+    }
+    .stat-label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#c7d8fb}
+    .stat-value{
+      margin-top:8px;font-size:28px;font-weight:900;line-height:1;color:#fff;
+      text-shadow:0 0 18px rgba(0,229,255,.18), 0 0 26px rgba(139,92,246,.14);
+      font-variant-numeric:tabular-nums;
+    }
+
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:18px 24px 24px}
+    .card{
+      position:relative;overflow:hidden;border:1px solid var(--line);border-radius:24px;padding:18px;background:var(--card-bg);
+      animation:cardEnter .58s cubic-bezier(.2,.8,.2,1) both;
+      transform:translate3d(var(--parallax-x), var(--parallax-y), 0);
+      transition:transform .35s ease, box-shadow .35s ease, border-color .35s ease, background .35s ease;
+      box-shadow:0 18px 34px rgba(0,0,0,.42), 0 0 24px rgba(0,229,255,.05), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .card:nth-child(2){animation-delay:.06s}
+    .card:nth-child(3){animation-delay:.12s}
+    .card:nth-child(4){animation-delay:.18s}
+    .card:hover{
+      transform:translate3d(calc(var(--parallax-x) * .5), calc(var(--parallax-y) * .5 - 4px), 0);
+      box-shadow:0 24px 48px rgba(0,0,0,.55), 0 0 30px rgba(0,229,255,.14), 0 0 42px rgba(139,92,246,.12), inset 0 1px 0 rgba(255,255,255,.08);
+      border-color:rgba(255,255,255,.18);
+    }
+    .card::before{
+      content:"";position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(120deg, transparent 0%, rgba(255,255,255,.02) 20%, rgba(255,255,255,.12) 45%, rgba(255,255,255,.02) 65%, transparent 100%);
+      transform:translateX(-120%);
+      animation:shineSweep 6.2s ease-in-out infinite;
+    }
+    .card::after{
+      content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+      background:linear-gradient(90deg, rgba(0,229,255,0), rgba(0,229,255,.98), rgba(139,92,246,.92), rgba(255,255,255,.38), rgba(0,229,255,0));
+      -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor; mask-composite:exclude;
+      opacity:.7; filter:drop-shadow(0 0 12px rgba(34,211,238,.28));
+      animation:borderWave 6.8s linear infinite;
+    }
+    @keyframes cardEnter{
+      from{opacity:0; transform:translateY(16px) scale(.988)}
+      to{opacity:1; transform:translateY(0) scale(1)}
+    }
+    @keyframes shineSweep{
+      0%,20%{transform:translateX(-120%)}
+      60%,100%{transform:translateX(120%)}
+    }
+
+    .card h3{margin:0 0 14px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#d9e6ff}
+    .row,.theme-row,.pickers,.actions{display:grid;gap:10px}
+    .theme-row{grid-template-columns:1fr 1fr 1fr}
+    .pickers{grid-template-columns:1fr 1fr}
+    input[type="text"],input[type="password"],select,textarea{
+      width:100%;border:1px solid var(--line);border-radius:18px;padding:12px 14px;color:var(--text);background:var(--glass);outline:none;
+      transition:border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+    }
+    input[type="text"]:focus,input[type="password"]:focus,select:focus,textarea:focus{
+      border-color:rgba(124,58,237,.55); box-shadow:0 0 0 4px rgba(124,58,237,.12), 0 0 18px rgba(6,182,212,.08);
+      transform:translateY(-1px);
+    }
+    textarea{
+      min-height:138px;resize:vertical;font-family:Consolas,"Courier New",monospace;font-size:12px;
+      transition:opacity .22s ease, transform .26s ease, max-height .28s ease;
+    }
+    button{
+      width:100%;border:1px solid var(--line);border-radius:16px;padding:11px 14px;color:#fff;cursor:pointer;font-weight:800;
+      background:rgba(255,255,255,.08);touch-action:manipulation;
+      transition:transform .18s ease, box-shadow .28s ease, border-color .28s ease, background .28s ease, opacity .2s ease;
+    }
+    button:hover{transform:translateY(-2px); box-shadow:0 10px 22px rgba(0,0,0,.18), 0 0 22px rgba(6,182,212,.08)}
+    button:active{transform:translateY(0) scale(.985)}
+    button.primary, button.active{
+      background:linear-gradient(135deg,var(--btn1),var(--btn2));
+      box-shadow:0 12px 24px rgba(0,0,0,.34), 0 0 24px rgba(0,229,255,.18), 0 0 32px rgba(139,92,246,.12);
+    }
+    .badge{
+      padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:#dbe8ff;font-size:11px;font-weight:700;display:inline-block
+    }
+    .picker-box{border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--glass)}
+    .picker-box label{display:block;font-size:10px;font-weight:700;letter-spacing:.7px;color:#c9d7f4;text-transform:uppercase;margin-bottom:8px}
+    .hex-input{width:100%;height:42px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font-weight:700}
+    .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;color:#d5e3ff;border-bottom:1px dashed rgba(255,255,255,.08)}
+    .switch-row:last-of-type{border-bottom:0}
+    .log-list{border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--glass);max-height:220px;overflow:auto}
+    .log-item{
+      padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.08);color:#d7e5ff;
+      animation:fadeUp .32s ease both;
+    }
+    .log-item:last-child{border-bottom:0}
+    .proxy-list{border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--glass);max-height:260px;overflow:auto}
+    .proxy-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.08);color:#d7e5ff}
+    .proxy-item:last-child{border-bottom:0}
+    .proxy-main{min-width:0}
+    .proxy-line{font-family:Consolas,"Courier New",monospace;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .proxy-meta{margin-top:4px;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .proxy-actions{display:grid;grid-template-columns:112px 82px;gap:8px}
+    .proxy-actions button{padding:8px 10px;border-radius:12px;font-size:11px}
+    .proxy-delete{background:rgba(239,68,68,.18);border-color:rgba(248,113,113,.35)}
+    .proxy-state{margin-top:10px;color:var(--muted);font-size:12px;min-height:18px}
+    .proxy-state.connected{color:#9ff7cc}
+    .proxy-state.error{color:#ffb4b4}
+    @keyframes fadeUp{from{opacity:0; transform:translateY(5px)} to{opacity:1; transform:translateY(0)}}
+    .foot{display:flex;justify-content:flex-end;padding:18px 24px 24px;border-top:1px solid var(--line);background:linear-gradient(180deg, rgba(8,13,24,.15), rgba(8,13,24,.72))}
+    .start-btn{min-width:180px;padding:14px 18px;font-size:15px}
+    .hidden{display:none!important}
+    .bin-box-anim,.cc-box-anim{
+      transition:opacity .26s ease, transform .28s ease, max-height .28s ease, margin .26s ease;
+      transform-origin:top center;
+      overflow:hidden;
+      max-height:420px;
+      opacity:1;
+      transform:translateY(0) scale(1);
+    }
+    .tab-hidden{
+      max-height:0 !important;
+      opacity:0 !important;
+      transform:translateY(-8px) scale(.985) !important;
+      pointer-events:none !important;
+      margin-top:0 !important;
+      margin-bottom:0 !important;
+    }
+    .debugbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 24px 0}
+    .debugpill{
+      padding:8px 12px;border-radius:999px;border:1px solid rgba(0,229,255,.25);
+      background:rgba(255,255,255,.05);color:#dffcff; box-shadow:0 0 16px rgba(0,229,255,.10);font-size:11px;font-weight:800
+    }
+    @media (max-width:920px){
+      .grid{grid-template-columns:1fr}
+      .stats{grid-template-columns:1fr}
+      .proxy-item{grid-template-columns:1fr}
+      .proxy-actions{grid-template-columns:1fr 1fr}
+      .head{flex-direction:column;align-items:flex-start}
+      .target{max-width:100%}
+    }
+  
+    .otp-lock-card{
+      margin:18px 24px 0;
+      padding:18px;
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:22px;
+      background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      backdrop-filter:blur(16px) saturate(145%);
+      box-shadow:0 16px 32px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.10);
+    }
+    .otp-title{font-size:13px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+    .otp-sub{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.45}
+    .otp-input{
+      width:100%;
+      margin-bottom:10px;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);
+      color:#fff;
+      outline:none;
+    }
+    .otp-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .otp-state{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+      font-size:12px;
+      color:#dce7fb;
+      line-height:1.4;
+      white-space:pre-line;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="brand">
+        <div class="brand-mark"><img src="icons/icon48.png" alt="NarutoX" onerror="this.onerror=null;this.src='icons/icon16.png';"></div>
+        <div><h1>NarutoX Control Panel</h1><p>owner :- @Naxxto & @NotYoursNaruto</p></div>
+      </div>
+      <div id="targetInfo" class="target">Resolving checkout tab...</div>
+    </div>
+
+    <div class="debugbar">
+      <div class="debugpill">BUILD :- NARUTOX v1.4 ✨</div>
+      <div class="debugpill">OWNER¹ :- @NOTYOURSNARUTO</div>
+      <div class="debugpill">MAIN CHANNEL :- @STRIPEDUNG</div>
+      <div class="debugpill">BOT :- @NARUTOXHITBOT</div>
+      <div class="debugpill">CHANNEL :- @NARUTOHUBPOSTSGC</div>
+      <div class="debugpill" id="debugTap">HITTER :- READY ✅</div>
+      <div class="debugpill" id="debugTheme">THEME :- LIQUID</div>
+    </div>
+
+    
+    <div id="panelOtpLock" class="otp-lock-card" style="margin:18px 24px 0;">
+      <div class="otp-title">Telegram OTP Authorization</div>
+      <div class="otp-sub">Single session security • OTP expires in 5 minutes • |||| NOTICE ⚠ :- /start @NarutoXHitBot first before sending otps 🎀</div>
+      <input id="panelOtpChatId" class="otp-input" placeholder="Telegram Chat ID">
+      <input id="panelOtpCode" class="otp-input" placeholder="Enter 6-digit OTP">
+      <div class="otp-actions">
+        <button id="panelOtpSendBtn" type="button">Send OTP</button>
+        <button id="panelOtpVerifyBtn" class="primary" type="button">Verify</button>
+        <button id="panelOtpLogoutBtn" type="button">Logout</button>
+      </div>
+      <div id="panelOtpState" class="otp-state">Verify to unlock panel controls.</div>
+    </div>
+
+
+    <div id="status" class="status">Loading panel...</div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">BIN Count</div>
+        <div id="statBins" class="stat-value">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">CC Count</div>
+        <div id="statCcs" class="stat-value">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Log Count</div>
+        <div id="statLogs" class="stat-value">0</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h3>Theme Control</h3>
+        <div class="theme-row">
+          <button id="themeLiquidBtn" class="active" type="button">Liquid Glass</button>
+          <button id="themeBlurBtn" type="button">Blur Active</button>
+          <button id="themeNarutoBtn" type="button">NarutoX Theme</button>
+        </div>
+        <div class="pickers" style="margin-top:12px;">
+          <div class="picker-box"><label for="accent1">Accent 1</label><input id="accent1" class="hex-input" type="text" value="#7c3aed"></div>
+          <div class="picker-box"><label for="accent2">Accent 2</label><input id="accent2" class="hex-input" type="text" value="#06b6d4"></div>
+        </div>
+        <div class="theme-row" style="margin-top:12px;">
+          <button id="applyColorsBtn" type="button">Apply Colors</button>
+          <button id="resetThemeBtn" type="button">Reset Theme</button>
+          <button id="testTapBtn" type="button">Test Tap</button>
+        </div>
+
+        <div style="margin-top:16px;"><span class="badge">NARUTOX BY @NotYoursNaruto</span></div>
+        <div class="row" style="grid-template-columns:1fr 1fr;margin-top:12px;">
+          <button id="modeBin" class="active" type="button">BIN Mode</button>
+          <button id="modeCc" type="button">CC Mode</button>
+        </div>
+        <div id="binBox" class="bin-box-anim">
+          <div class="row"><textarea id="binInput" placeholder="One BIN per line"></textarea></div>
+          <div class="row"><button id="saveBinBtn" class="primary" type="button">Save BIN</button></div>
+        </div>
+        <div id="ccBox" class="cc-box-anim hidden tab-hidden">
+          <div class="row"><textarea id="ccInput" placeholder="One CC per line. Format: cc|mm|yy|cvv"></textarea></div>
+          <div class="row"><button id="saveCcBtn" class="primary" type="button">Save CC List</button></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Telegram Routing</h3>
+        <div class="row"><input id="tgChatId" type="password" placeholder="Chat ID (digits only)"></div>
+        <div class="row"><div id="tgState" class="target" style="max-width:100%;">Telegram Status: Unknown</div></div>
+        <div class="switch-row"><label for="tgUserSsToggle">Send Screenshot To User</label><input id="tgUserSsToggle" type="checkbox"></div>
+        <div class="row" style="grid-template-columns:1fr 1fr;"><button id="tgTestBtn" type="button">Test Connect</button><button id="tgSaveBtn" class="primary" type="button">Save</button></div>
+      </section>
+
+      <section class="card">
+        <h3>Proxy Manager</h3>
+        <div class="row"><textarea id="proxyInput" placeholder="One proxy per line: host:port:user:pass or host:port"></textarea></div>
+        <div class="row" style="grid-template-columns:1fr 1fr;"><button id="proxyTestBtn" type="button">Test & Save Live</button><button id="proxyRefreshBtn" class="primary" type="button">Refresh</button></div>
+        <div id="proxyState" class="proxy-state">Saved live proxies will appear here.</div>
+        <div id="proxyList" class="proxy-list" style="margin-top:10px;"><div class="log-item">No saved live proxies.</div></div>
+      </section>
+
+      <section class="card">
+        <h3>Live Logs</h3>
+        <div id="logList" class="log-list"><div class="log-item">No logs yet.</div></div>
+        <div class="row" style="margin-top:10px;"><button id="clearLogsBtn" type="button">Clear Logs</button></div>
+      </section>
+
+      <section class="card">
+        <h3>Identity & Settings</h3>
+        <div class="row"><input id="nameInput" type="text" placeholder="Name"></div>
+        <div class="row"><input id="emailInput" type="text" placeholder="Email"></div>
+        <div class="switch-row"><label for="hitSoundToggle">Hit Sound</label><input id="hitSoundToggle" type="checkbox"></div>
+        <div class="switch-row"><label for="autoSsToggle">Auto Screenshot</label><input id="autoSsToggle" type="checkbox"></div>
+        <div class="switch-row"><label for="addressModeSelect">Address Autofill</label><select id="addressModeSelect"><option value="auto">Auto</option><option value="keep_country">Keep Current Country</option></select></div>
+        <div class="row"><button id="saveSettingsBtn" class="primary" type="button">Save Settings</button></div>
+      </section>
+    </div>
+
+    <div class="foot"><button id="startBtn" class="primary start-btn" type="button">Start</button></div>
+  </div>
+  <script src="script/theme-controls.js"></script>
+  <script src="script/panel-app.js"></script>
+</body>
+</html>
